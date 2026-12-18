@@ -5,6 +5,10 @@ import Footer from '../components/Footer.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 import { Image } from 'astro:assets';
 import heroPicture from '../assets/hero_picture.png';
+import { getPublishedPosts } from '../lib/posts';
+
+const recentPosts = (await getPublishedPosts()).slice(0, 3);
+const formatMonth = (date: Date) => date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 ---
 
 <!doctype html>
@@ -27,10 +31,11 @@ import heroPicture from '../assets/hero_picture.png';
 					<Image
 						src={heroPicture}
 						alt="Gašper Šircelj"
-						width={3448}
-						height={2940}
+						widths={[480, 800, 1200, 1600]}
+						sizes="(max-width: 700px) 100vw, 50vw"
 						class="portrait"
 						loading="eager"
+						fetchpriority="high"
 					/>
 				</div>
 			</section>
@@ -47,33 +52,25 @@ import heroPicture from '../assets/hero_picture.png';
 				</div>
 			</section>
 
-			<!-- Recent Posts -->
-			<section class="recent-posts">
-				<div class="recent-posts-header">
-					<h2 class="section-title">Recent writing</h2>
-					<a href="/blog" class="see-all">See all →</a>
-				</div>
-				<div class="posts-grid">
-					<a href="/blog/placeholder-1" class="post-card" data-animate data-delay="0">
-						<span class="post-tag">Pharma</span>
-						<h3 class="post-title">How aseptic manufacturing actually works</h3>
-						<p class="post-excerpt">A look inside the cleanrooms where biologics are made, and why the margin for error is effectively zero.</p>
-						<span class="post-date">August 2025</span>
-					</a>
-					<a href="/blog/placeholder-2" class="post-card" data-animate data-delay="150">
-						<span class="post-tag">Cycling</span>
-						<h3 class="post-title">What 440 days on a bicycle taught me about discomfort</h3>
-						<p class="post-excerpt">Somewhere in Central Asia I stopped dreading hard days. Here's what changed.</p>
-						<span class="post-date">July 2025</span>
-					</a>
-					<a href="/blog/placeholder-3" class="post-card" data-animate data-delay="300">
-						<span class="post-tag">Psychology</span>
-						<h3 class="post-title">Why smart people stay in the wrong rooms</h3>
-						<p class="post-excerpt">On the pull of familiarity, sunk cost thinking, and why changing direction takes more than a decision.</p>
-						<span class="post-date">June 2025</span>
-					</a>
-				</div>
-			</section>
+			<!-- Recent Posts (only once something is published) -->
+			{recentPosts.length > 0 && (
+				<section class="recent-posts">
+					<div class="recent-posts-header">
+						<h2 class="section-title">Recent writing</h2>
+						<a href="/blog" class="see-all">See all →</a>
+					</div>
+					<div class="posts-grid">
+						{recentPosts.map((post, i) => (
+							<a href={`/blog/${post.id}/`} class="post-card" data-animate data-delay={String(i * 150)}>
+								{post.data.tags?.[0] && <span class="post-tag">{post.data.tags[0]}</span>}
+								<h3 class="post-title">{post.data.title}</h3>
+								<p class="post-excerpt">{post.data.description}</p>
+								<span class="post-date">{formatMonth(post.data.pubDate)}</span>
+							</a>
+						))}
+					</div>
+				</section>
+			)}
 		</main>
 
 		<Footer />
@@ -165,7 +162,7 @@ import heroPicture from '../assets/hero_picture.png';
 	}
 
 	.bio {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-inter);
 		font-size: clamp(1rem, 1.6vw, 1.2rem);
 		font-weight: 400;
 		line-height: 1.7;
@@ -191,7 +188,7 @@ import heroPicture from '../assets/hero_picture.png';
 	}
 
 	.section-title {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-inter);
 		font-size: 1rem;
 		font-weight: 600;
 		letter-spacing: 0.08em;
@@ -201,7 +198,7 @@ import heroPicture from '../assets/hero_picture.png';
 	}
 
 	.see-all {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-inter);
 		font-size: 0.9rem;
 		color: rgb(var(--gray));
 		text-decoration: none;
@@ -237,7 +234,7 @@ import heroPicture from '../assets/hero_picture.png';
 	}
 
 	.post-tag {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-inter);
 		font-size: 0.75rem;
 		font-weight: 600;
 		letter-spacing: 0.06em;
@@ -246,7 +243,7 @@ import heroPicture from '../assets/hero_picture.png';
 	}
 
 	.post-title {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-inter);
 		font-size: 1rem;
 		font-weight: 600;
 		line-height: 1.4;
@@ -255,7 +252,7 @@ import heroPicture from '../assets/hero_picture.png';
 	}
 
 	.post-excerpt {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-inter);
 		font-size: 0.875rem;
 		line-height: 1.65;
 		color: rgb(var(--gray));
@@ -264,7 +261,7 @@ import heroPicture from '../assets/hero_picture.png';
 	}
 
 	.post-date {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-inter);
 		font-size: 0.8rem;
 		color: rgb(var(--gray));
 	}
@@ -287,7 +284,7 @@ import heroPicture from '../assets/hero_picture.png';
 	}
 
 	.about-content p {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-inter);
 		font-size: 17px;
 		line-height: 1.8;
 		color: rgb(var(--gray-dark));
@@ -322,13 +319,24 @@ import heroPicture from '../assets/hero_picture.png';
 		transform: translateY(0);
 	}
 
+	/* Respect reduced-motion settings: show everything straight away. */
+	@media (prefers-reduced-motion: reduce) {
+		main, .greeting, .name, .bio, .portrait { animation: none; }
+		[data-animate] { opacity: 1; transform: none; transition: none; }
+	}
+
 	@media (max-width: 700px) {
 		.hero {
 			grid-template-columns: 1fr;
 			height: auto;
 		}
 		.hero-text {
-			padding: 4rem 2rem 2rem 2rem;
+			padding: 4rem 1.5rem 2rem;
+			align-items: flex-start;
+			text-align: left;
+		}
+		.bio {
+			text-align: left;
 		}
 		.hero-image {
 			height: 70vw;

@@ -1,12 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import Header from '../../components/Header.astro';
+import { getPublishedPosts } from '../../lib/posts';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const posts = await getPublishedPosts();
 
 const featured = posts[0];
 const rest = posts.slice(1);
@@ -27,8 +25,15 @@ function formatDate(date: Date) {
 		<Header />
 
 		<main>
+			{posts.length === 0 && (
+				<section class="empty-state">
+					<h1>Writing</h1>
+					<p>The first posts are on their way. Until then, <a href="mailto:gasper@gaspersircelj.com">write to me</a> or follow along on <a href="https://www.linkedin.com/in/gasper-sircelj/" target="_blank" rel="noopener">LinkedIn</a>.</p>
+				</section>
+			)}
+
 			<!-- Tag filters -->
-			<section class="filters">
+			{posts.length > 0 && <section class="filters">
 				<div class="filter-wrap at-start">
 					<button class="scroll-arrow" id="scrollArrowLeft" aria-label="Scroll tags left">
 						<svg width="13" height="13" viewBox="0 0 13 13" fill="none">
@@ -47,7 +52,7 @@ function formatDate(date: Date) {
 						</svg>
 					</button>
 				</div>
-			</section>
+			</section>}
 
 			<!-- Featured post -->
 			{featured && (
@@ -101,6 +106,26 @@ function formatDate(date: Date) {
 		background:
 			radial-gradient(ellipse 100vw 120vh at top right, #B1EEFF 0%, transparent 65%),
 			#ffffff;
+	}
+
+	/* Empty state (no published posts yet) */
+	.empty-state {
+		max-width: 760px;
+		margin: 64px auto 0;
+		padding: 64px 2rem 96px;
+	}
+	.empty-state h1 {
+		font-size: 2.2rem;
+		margin-bottom: 0.75rem;
+	}
+	.empty-state p {
+		font-family: var(--font-inter);
+		font-size: 1rem;
+		line-height: 1.7;
+		color: rgb(var(--gray-dark));
+	}
+	.empty-state a {
+		color: var(--accent);
 	}
 
 	/* Filters */
@@ -161,7 +186,7 @@ function formatDate(date: Date) {
 	}
 
 	.tag-btn {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-inter);
 		font-size: 0.8rem;
 		font-weight: 500;
 		padding: 0.2em 0.7em;
@@ -243,7 +268,7 @@ function formatDate(date: Date) {
 	}
 
 	.featured-title {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-inter);
 		font-size: clamp(1.4rem, 3vw, 2rem);
 		font-weight: 700;
 		letter-spacing: -0.02em;
@@ -253,7 +278,7 @@ function formatDate(date: Date) {
 	}
 
 	.featured-excerpt {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-inter);
 		font-size: 1rem;
 		line-height: 1.7;
 		color: rgb(var(--gray));
@@ -261,7 +286,7 @@ function formatDate(date: Date) {
 	}
 
 	.read-more {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-inter);
 		font-size: 0.9rem;
 		color: var(--accent);
 		font-weight: 500;
@@ -309,7 +334,7 @@ function formatDate(date: Date) {
 	}
 
 	.post-row-title {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-inter);
 		font-size: 1.15rem;
 		font-weight: 600;
 		letter-spacing: -0.01em;
@@ -319,7 +344,7 @@ function formatDate(date: Date) {
 	}
 
 	.post-row-excerpt {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-inter);
 		font-size: 0.9rem;
 		line-height: 1.6;
 		color: rgb(var(--gray));
@@ -328,7 +353,7 @@ function formatDate(date: Date) {
 
 	/* Shared tag + date */
 	.post-tag {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-inter);
 		font-size: 0.72rem;
 		font-weight: 600;
 		letter-spacing: 0.06em;
@@ -337,7 +362,7 @@ function formatDate(date: Date) {
 	}
 
 	.post-date {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-inter);
 		font-size: 0.8rem;
 		color: rgb(var(--gray));
 	}

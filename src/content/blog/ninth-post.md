@@ -3,6 +3,7 @@ title: 'Why drug pricing makes no economic sense — and why it persists'
 description: 'Healthcare markets break every assumption classical economics makes. Understanding why helps explain why fixing them is so much harder than it looks.'
 pubDate: 'Dec 10 2024'
 tags: ['Economics']
+draft: true # placeholder body, publish once the real text is in
 ---
 
 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Vitae ultricies leo integer malesuada nunc vel risus commodo viverra. Adipiscing enim eu turpis egestas pretium. Euismod elementum nisi quis eleifend quam adipiscing. In hac habitasse platea dictumst vestibulum. Sagittis purus sit amet volutpat. Netus et malesuada fames ac turpis egestas. Eget magna fermentum iaculis eu non diam phasellus vestibulum lorem. Varius sit amet mattis vulputate enim. Habitasse platea dictumst quisque sagittis. Integer quis auctor elit sed vulputate mi. Dictumst quisque sagittis purus sit amet.

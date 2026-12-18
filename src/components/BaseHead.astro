@@ -4,7 +4,7 @@
 import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
 import FallbackImage from '../assets/og-image.jpg';
-import { SITE_TITLE } from '../consts';
+import { CF_ANALYTICS_TOKEN, SITE_TITLE } from '../consts';
 import { Font } from 'astro:assets';
 
 interface Props {
@@ -16,6 +16,9 @@ interface Props {
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 const { title, description, image = FallbackImage } = Astro.props;
+
+// Only load analytics on production builds, so local dev visits are not counted.
+const loadAnalytics = import.meta.env.PROD && CF_ANALYTICS_TOKEN !== '';
 ---
 
 <!-- Global Metadata -->
@@ -62,3 +65,13 @@ const { title, description, image = FallbackImage } = Astro.props;
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={new URL(image.src, Astro.url)} />
 <meta property="twitter:image:alt" content={title} />
+
+<!-- Cloudflare Web Analytics (cookieless, privacy-friendly) -->
+{loadAnalytics && (
+	<script
+		is:inline
+		defer
+		src="https://static.cloudflareinsights.com/beacon.min.js"
+		data-cf-beacon={JSON.stringify({ token: CF_ANALYTICS_TOKEN })}
+	></script>
+)}

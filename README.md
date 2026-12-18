@@ -54,6 +54,20 @@ All commands are run from the root of the project, from a terminal:
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
 
+## 📈 Traffic analytics
+
+The site uses [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/): no cookies, no consent banner needed, free. The beacon script is added in `src/components/BaseHead.astro`, which every page uses, and only loads on production builds (`npm run build`), so local dev visits are not counted.
+
+**Get the token (one time):**
+
+1. Cloudflare dashboard > **Analytics & Logs > Web Analytics** > **Add a site**.
+2. Enter `gaspersircelj.com`. Because the domain is proxied through Cloudflare, it may offer automatic setup. Choose the **manual JS snippet** option instead, so automatic injection and this beacon do not both run.
+3. Copy the `token` value from the snippet (`data-cf-beacon='{"token": "..."}'`).
+
+**Add the token:** set `PUBLIC_CF_ANALYTICS_TOKEN` in the environment that runs `npm run build` (locally: copy `.env.example` to `.env`). If the build host has no env settings, paste the token into `CF_ANALYTICS_TOKEN` in `src/consts.ts` instead. The token is public by design, it ships in every page's HTML. With no token, the beacon is simply left out.
+
+**View the stats:** Cloudflare dashboard > **Analytics & Logs > Web Analytics** > `gaspersircelj.com`. Visits, page views, top pages, referrers, countries and Core Web Vitals. Data shows up a few minutes after the first deploy with the token.
+
 ## 👀 Want to learn more?
 
 Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).

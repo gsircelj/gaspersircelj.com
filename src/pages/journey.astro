@@ -1,0 +1,187 @@
+---
+import { Image } from 'astro:assets';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import journeyHero from '../assets/journey_hero.jpg';
+import { getPublishedPosts } from '../lib/posts';
+
+const journeyPosts = (await getPublishedPosts()).filter((post) => post.data.tags?.includes('The Journey'));
+const formatMonth = (date: Date) => date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+
+// Only facts already stated on the home page. Extend once the route details are written up.
+const stats = [
+	{ value: '16,000 km', label: 'Slovenia to Singapore' },
+	{ value: '~440 days', label: 'on the road' },
+	{ value: 'Solo', label: 'mostly alone' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title="The Journey: Slovenia to Singapore by bicycle | Gašper Šircelj"
+			description="At 25 I cycled from Slovenia to Singapore: roughly 16,000 km in about 440 days, mostly alone. Why I did it and what it changed."
+			image={journeyHero}
+		/>
+	</head>
+	<body>
+		<Header />
+		<main class="journey">
+			<section class="journey-hero">
+				<Image
+					src={journeyHero}
+					alt="A fully loaded touring bicycle leaning on a road sign beside an empty highway, dry hills in the distance."
+					widths={[640, 1024, 1600, 2400]}
+					sizes="100vw"
+					loading="eager"
+					fetchpriority="high"
+				/>
+			</section>
+
+			<section class="journey-intro">
+				<p class="eyebrow">The Journey</p>
+				<h1>Slovenia to Singapore, by bicycle.</h1>
+				<ul class="stats">
+					{stats.map((s) => (
+						<li><strong>{s.value}</strong><span>{s.label}</span></li>
+					))}
+				</ul>
+				<p>
+					At 25, before life had given me real responsibilities, I got on my bicycle in Slovenia and
+					didn't stop pedalling until I reached Singapore. That took sixteen thousand kilometres,
+					roughly 440 days, mostly alone.
+				</p>
+				<p>
+					I had done it as a test to myself, to see how I react in lands that are foreign, in
+					situations where I'm completely dependent on myself. It's incredible to see how much a person
+					can change under such conditions and in such a short period of time. I came back a different
+					person, ready to tackle whatever comes next.
+				</p>
+			</section>
+
+			{journeyPosts.length > 0 && (
+				<section class="journey-posts">
+					<h2>Stories from the road</h2>
+					<ul>
+						{journeyPosts.map((post) => (
+							<li>
+								<a href={`/blog/${post.id}/`}>
+									<span class="post-title">{post.data.title}</span>
+									<span class="post-date">{formatMonth(post.data.pubDate)}</span>
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	main.journey {
+		width: 100%;
+		max-width: 100%;
+		margin: 0;
+		padding: 64px 0 0;
+	}
+	.journey-hero img {
+		display: block;
+		width: 100%;
+		height: min(60vh, 560px);
+		object-fit: cover;
+		object-position: 30% 60%;
+		border-radius: 0;
+	}
+	.journey-intro,
+	.journey-posts {
+		max-width: 680px;
+		margin: 0 auto;
+		padding: 3.5rem 1.5rem 0;
+	}
+	.journey-posts {
+		padding-bottom: 5rem;
+	}
+	.journey-intro:last-child {
+		padding-bottom: 5rem;
+	}
+	.eyebrow {
+		font-family: var(--font-inter);
+		font-size: 0.8rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--accent);
+		margin: 0 0 0.5rem;
+	}
+	h1 {
+		font-size: clamp(2rem, 5vw, 3rem);
+		letter-spacing: -0.02em;
+		margin-bottom: 1.5rem;
+	}
+	.journey-intro p:not(.eyebrow) {
+		font-family: var(--font-inter);
+		font-size: 17px;
+		line-height: 1.8;
+		margin: 0 0 1.4em;
+	}
+	.stats {
+		list-style: none;
+		padding: 0;
+		margin: 0 0 2rem;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1rem;
+	}
+	.stats li {
+		display: flex;
+		flex-direction: column;
+		padding: 1rem;
+		border: 1px solid rgba(0, 0, 0, 0.08);
+		border-radius: 12px;
+		background: #fff;
+	}
+	.stats strong {
+		font-size: 1.35rem;
+		line-height: 1.2;
+	}
+	.stats span {
+		font-family: var(--font-inter);
+		font-size: 0.85rem;
+		color: rgb(var(--gray));
+	}
+	.journey-posts h2 {
+		font-size: 1.4rem;
+	}
+	.journey-posts ul {
+		list-style: none;
+		padding: 0;
+	}
+	.journey-posts a {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.9rem 0;
+		border-bottom: 1px solid rgb(var(--gray-light));
+		text-decoration: none;
+		color: rgb(var(--black));
+	}
+	.journey-posts .post-date {
+		font-family: var(--font-inter);
+		font-size: 0.85rem;
+		color: rgb(var(--gray));
+		white-space: nowrap;
+	}
+	@media (max-width: 560px) {
+		.stats {
+			grid-template-columns: 1fr;
+		}
+		.journey-hero img {
+			height: auto;
+			aspect-ratio: 4 / 3;
+		}
+	}
+</style>

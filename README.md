@@ -64,7 +64,7 @@ The site uses [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytic
 2. Enter `gaspersircelj.com`. Because the domain is proxied through Cloudflare, it may offer automatic setup. Choose the **manual JS snippet** option instead, so automatic injection and this beacon do not both run.
 3. Copy the `token` value from the snippet (`data-cf-beacon='{"token": "..."}'`).
 
-**Add the token:** set `PUBLIC_CF_ANALYTICS_TOKEN` in the environment that runs `npm run build` (locally: copy `.env.example` to `.env`). If the build host has no env settings, paste the token into `CF_ANALYTICS_TOKEN` in `src/consts.ts` instead. The token is public by design, it ships in every page's HTML. With no token, the beacon is simply left out.
+**Add the token:** the site builds on Cloudflare Pages (project `gaspersircelj-com`). Go to Workers & Pages > `gaspersircelj-com` > Settings > Variables and Secrets, add `PUBLIC_CF_ANALYTICS_TOKEN` for Production (as plain text, not a secret), then redeploy. Locally: copy `.env.example` to `.env`. If the build host has no env settings, paste the token into `CF_ANALYTICS_TOKEN` in `src/consts.ts` instead. The token is public by design, it ships in every page's HTML. With no token, the beacon is simply left out.
 
 **View the stats:** Cloudflare dashboard > **Analytics & Logs > Web Analytics** > `gaspersircelj.com`. Visits, page views, top pages, referrers, countries and Core Web Vitals. Data shows up a few minutes after the first deploy with the token.
 
